@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carta Secreta</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: rgb(194, 197, 197); 
+      overflow-x: hidden;
+    }
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .heart {
+      position: absolute;
+      animation: fall linear forwards;
+      color: rgba(255,0,0,0.6);
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+    .screen {
+      display: none;
+      justify-content: flex-start;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      flex-direction: column;
+      padding-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .active {
+      display: flex;
+    }
+    .password-screen {
+      flex-direction: column;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .key {
+      background-color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 4px 4px 8px rgba(0,0,0,0.15);
+    }
+    .key:hover {
+      background-color: #e6f0f5;
+      transform: translateY(-3px);
+    }
+    .input-display {
+      font-size: 24px;
+      margin-top: 20px;
+      letter-spacing: 8px;
+    }
+    .notepad {
+      background-color: #f9f9f9;
+      border: 3px solid #000000;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: left;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      line-height: 1.6;
+      box-shadow: 8px 8px 15px rgba(0,0,0,0.2);
+    }
+    .notepad h3 {
+      margin-top: 0;
+    }
+    .password-img {
+      width: 260px; 
+      height: 150px;
+      object-fit: cover;
+      border-radius: 15px;
+      box-shadow: 6px 6px 15px rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+    }
+    .note-img {
+      width: 100%;
+      max-width: 450px;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 4px 4px 12px rgba(0,0,0,0.2);
+    }
+    .back-btn {
+      display: inline-block;
+      margin-top: 15px;
+      background-color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 4px 4px 8px rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background-color: #ded8d8;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+<div class="hearts"></div>
+
+<!-- Pantalla de contraseña -->
+<div id="passwordScreen" class="screen password-screen active">
+  <img src="destino.png" 
+       alt="Imagen decorativa" 
+       class="password-img" 
+       style="width: 300px; height: auto;">
+  <h2>🔒 Ingresa la contraseña</h2>
+  <div class="input-display" id="inputDisplay">••••</div>
+  <div class="keypad">
+    <button class="key" onclick="enterDigit('1')">1</button>
+    <button class="key" onclick="enterDigit('2')">2</button>
+    <button class="key" onclick="enterDigit('3')">3</button>
+    <button class="key" onclick="enterDigit('4')">4</button>
+    <button class="key" onclick="enterDigit('5')">5</button>
+    <button class="key" onclick="enterDigit('6')">6</button>
+    <button class="key" onclick="enterDigit('7')">7</button>
+    <button class="key" onclick="enterDigit('8')">8</button>
+    <button class="key" onclick="enterDigit('9')">9</button>
+    <button class="key" onclick="checkPassword()">✔</button>
+    <button class="key" onclick="enterDigit('0')">0</button>
+    <button class="key" onclick="deleteLast()">⌫</button>
+  </div>
+</div>
+
+<!-- Pantalla de nota -->
+<div id="notepadScreen" class="screen">
+  <div class="notepad" style="text-align: center;">
+    <img src="destino.png" 
+         alt="Imagen decorativa" 
+         class="password-img"
+         style="max-width: 100%; height: auto;">
+
+    <!-- Botón Play/Pausa -->
+    <button id="playBtn" class="back-btn" style="margin-bottom: 15px;" aria-pressed="false">▶ Reproducir</button>
+    <!-- Cambia la ruta 'mi-cancion.mp3' por tu archivo real o un enlace directo a un .mp3 -->
+    <audio id="bgMusic" src="fell AW.mp3" loop preload="auto"></audio>
+
+    <h3 style="text-align: left; margin-bottom: 0;">📅 Agosto 2025</h3>
+    <h4 style="text-align: left; margin-top: 0;">💌 Destino</h4>
+
+    <p style="text-align: justify;">
+      No significa nada la lucha del hombre
+    Cuando no está signada por lo imposible
+    Falsa frontera que el naciente se impone
+    Para batirse a duelo con lo invisible
+
+    De las cenizas de cada batalla
+    Quedarán pequeñas llamas que templan el espíritu;
+    Aunque agrio, alimento para los peregrinos
+    Que no idolatran sino la esperanza
+    De hacer del futuro algo más que un destino
+    </p>
+    <p style="text-align: justify;">
+      El tiempo juzga y atempera los bríos
+        La tristeza amenaza tras los intentos
+        Con el sol de la tarde se marchan
+        Los que no se animaron,
+        no supieron
+    o no quisieron
+
+    Pero es sabido por el caminante
+    Que la Samaria ya ha transitado
+    Que el instante de la noche nunca es más frío
+    Que ante la inminencia del carro sagrado
+    </p>
+    <p style="text-align: justify;">
+      Laureles y olivos lo esperan creciendo
+    Trompetas anuncian ya su arribo
+    Ciento dos serán las manos
+    Que ungirán con gloria su camino
+
+    Y así los que han rehuido
+    Bajo el calor de la conquista se harán recuerdo
+    La simiente florecerá tres veces
+    Y se cumplirá el antiguo deseo,
+    reinando la armonía en las almas,
+    </p>
+    <p style="text-align: justify;">
+      el hogar
+        el imperio ♡
+    </p>
+    <button class="back-btn" onclick="goBack()">🔙 Inicio</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Corazones ----------
+  function crearCorazones() {
+    const heartsContainer = document.querySelector('.hearts');
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+      heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      heartsContainer.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 8000);
+    }, 500);
+  }
+  crearCorazones();
+
+  // ---------- Contraseña / pantalla ----------
+  const correctPassword = '2606';
+  let input = '';
+
+  function enterDigit(digit) {
+    if (input.length < 4) {
+      input += digit;
+      updateDisplay();
+    }
+  }
+  function deleteLast() {
+    input = input.slice(0, -1);
+    updateDisplay();
+  }
+  function updateDisplay() {
+    document.getElementById('inputDisplay').textContent = input.padEnd(4, '•');
+  }
+  function checkPassword() {
+    if (input.length === 4) {
+      if (input === correctPassword) {
+        document.getElementById('passwordScreen').classList.remove('active');
+        document.getElementById('notepadScreen').classList.add('active');
+        // Asegura que el botón refleje el estado real del audio cuando se muestra la nota
+        updatePlayBtn();
+      } else {
+        alert('Contraseña incorrecta, intenta de nuevo');
+        input = '';
+        updateDisplay();
+      }
+    } else {
+      alert('Debes ingresar los 4 dígitos.');
+    }
+  }
+
+  // ---------- Play / Pause robusto ----------
+  const playBtn = document.getElementById('playBtn');
+  const bgMusic = document.getElementById('bgMusic');
+
+  function updatePlayBtn() {
+    // Texto e atributo aria
+    if (bgMusic.paused) {
+      playBtn.textContent = '▶ Reproducir';
+      playBtn.setAttribute('aria-pressed', 'false');
+    } else {
+      playBtn.textContent = '⏸ Pausar';
+      playBtn.setAttribute('aria-pressed', 'true');
+    }
+  }
+
+  // Click del botón: usa async/await para manejar la promesa de play()
+  playBtn.addEventListener('click', async () => {
+    try {
+      if (bgMusic.paused) {
+        playBtn.disabled = true; // evita clicks repetidos mientras carga
+        // play() devuelve una promesa que puede fallar si el navegador bloquea reproducción
+        await bgMusic.play();
+        playBtn.disabled = false;
+        updatePlayBtn();
+      } else {
+        bgMusic.pause();
+        // updatePlayBtn se ejecuta por el evento 'pause' abajo
+      }
+    } catch (err) {
+      console.error('No se pudo reproducir el audio:', err);
+      playBtn.disabled = false;
+      alert('No se pudo reproducir el audio. Revisa la ruta del archivo o los permisos del navegador.');
+    }
+  });
+
+  // Mantener el texto del botón sincronizado con el estado real del audio
+  bgMusic.addEventListener('play', updatePlayBtn);
+  bgMusic.addEventListener('pause', updatePlayBtn);
+  bgMusic.addEventListener('ended', () => {
+    // Si no quieres que vuelva al inicio, quita la siguiente línea:
+    bgMusic.currentTime = 0;
+    updatePlayBtn();
+  });
+
+  // Si el usuario vuelve a la pantalla de inicio, pausamos y reseteamos
+  function goBack() {
+    // Pausar y reiniciar audio si está sonando
+    if (!bgMusic.paused) {
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+    }
+    // Resetea el botón visualmente
+    updatePlayBtn();
+
+    document.getElementById('notepadScreen').classList.remove('active');
+    document.getElementById('passwordScreen').classList.add('active');
+    input = '';
+    updateDisplay();
+  }
+
+  // Inicializar display
+  updateDisplay();
+  updatePlayBtn();
+</script>
+</body>
+</html>
